@@ -4,11 +4,11 @@ Each plugin lives in its own repository and documents itself in depth in its own
 
 | Plugin | Repository | What it gives you |
 |---|---|---|
-| **pacha-chakana** | [EzequielPuerta/pacha-chakana](https://github.com/EzequielPuerta/pacha-chakana) | Users, roles (built in and created by administrators), permissions, sessions, password reset, optional tenants and public sign-up. Its systems run on any pacha collection adapter. |
-| **pacha-khipu** | [EzequielPuerta/pacha-khipu](https://github.com/EzequielPuerta/pacha-khipu) | Datasets (CSV or JSON) and charts as serializable configuration, with a full chart editor and a `chart` asset documents can embed. |
-| **pacha-harawi** | [EzequielPuerta/pacha-harawi](https://github.com/EzequielPuerta/pacha-harawi) | Collaborative rich-text documents, drafts and immutable numbered revisions, a light renderer, and the assets other plugins contribute (charts, tables…). |
-| **pacha-chasqui** | [EzequielPuerta/pacha-chasqui](https://github.com/EzequielPuerta/pacha-chasqui) | Takes an asset (a document, a chart, a table) to an address the app chooses and serves it: the latest version by default, or an older one pinned for a rollback. A screen in the menu and a panel to publish from inside another plugin's editor. |
-| **pacha-yuyay** | [EzequielPuerta/pacha-yuyay](https://github.com/EzequielPuerta/pacha-yuyay) | An audit trail: who created, changed or deleted what and when (and viewed it, if you ask), plus logins and other events, with a screen to search it. It listens to the hooks on every collection, so the other plugins do not change. |
+| **@pacha-cms/chakana** | [EzequielPuerta/pacha-chakana](https://github.com/EzequielPuerta/pacha-chakana) | Users, roles (built in and created by administrators), permissions, sessions, password reset, optional tenants and public sign-up. Its systems run on any pacha collection adapter. |
+| **@pacha-cms/khipu** | [EzequielPuerta/pacha-khipu](https://github.com/EzequielPuerta/pacha-khipu) | Datasets (CSV or JSON) and charts as serializable configuration, with a full chart editor and a `chart` asset documents can embed. |
+| **@pacha-cms/harawi** | [EzequielPuerta/pacha-harawi](https://github.com/EzequielPuerta/pacha-harawi) | Collaborative rich-text documents, drafts and immutable numbered revisions, a light renderer, and the assets other plugins contribute (charts, tables…). |
+| **@pacha-cms/chasqui** | [EzequielPuerta/pacha-chasqui](https://github.com/EzequielPuerta/pacha-chasqui) | Takes an asset (a document, a chart, a table) to an address the app chooses and serves it: the latest version by default, or an older one pinned for a rollback. A screen in the menu and a panel to publish from inside another plugin's editor. |
+| **@pacha-cms/yuyay** | [EzequielPuerta/pacha-yuyay](https://github.com/EzequielPuerta/pacha-yuyay) | An audit trail: who created, changed or deleted what and when (and viewed it, if you ask), plus logins and other events, with a screen to search it. It listens to the hooks on every collection, so the other plugins do not change. |
 
 ## What each one declares
 
@@ -23,12 +23,12 @@ Each plugin lives in its own repository and documents itself in depth in its own
 ## Installing one
 
 ```bash
-pnpm add pacha-chakana
+pnpm add @pacha-cms/chakana
 ```
 
 ```ts
-import { createPacha } from 'pacha';
-import { createChakana } from 'pacha-chakana';
+import { createPacha } from '@pacha-cms/core';
+import { createChakana } from '@pacha-cms/chakana';
 
 const chakana = createChakana({ /* its own storage and options */ });
 export const pacha = createPacha({ plugins: [chakana] });
@@ -54,11 +54,11 @@ Not plugins (they contribute no handler, permission or menu) but packages you in
 
 | Adapter | Repository | What it gives you |
 |---|---|---|
-| **pacha-adapter-sqlite** | [EzequielPuerta/pacha-adapter-sqlite](https://github.com/EzequielPuerta/pacha-adapter-sqlite) | Collections as real SQLite tables, with typed columns and real indexes, on `node:sqlite` or `better-sqlite3`. |
-| **pacha-adapter-mongoose** | [EzequielPuerta/pacha-adapter-mongoose](https://github.com/EzequielPuerta/pacha-adapter-mongoose) | Collections as MongoDB documents through Mongoose, with real indexes. |
-| **pacha-adapter-http** | [EzequielPuerta/pacha-adapter-http](https://github.com/EzequielPuerta/pacha-adapter-http) | Collections in another service over HTTP, with the server side for Node and a FastAPI reference, so a backend can be the database of a pacha app. |
+| **@pacha-cms/adapter-sqlite** | [EzequielPuerta/pacha-adapter-sqlite](https://github.com/EzequielPuerta/pacha-adapter-sqlite) | Collections as real SQLite tables, with typed columns and real indexes, on `node:sqlite` or `better-sqlite3`. |
+| **@pacha-cms/adapter-mongoose** | [EzequielPuerta/pacha-adapter-mongoose](https://github.com/EzequielPuerta/pacha-adapter-mongoose) | Collections as MongoDB documents through Mongoose, with real indexes. |
+| **@pacha-cms/adapter-http** | [EzequielPuerta/pacha-adapter-http](https://github.com/EzequielPuerta/pacha-adapter-http) | Collections in another service over HTTP, with the server side for Node and a FastAPI reference, so a backend can be the database of a pacha app. |
 
-The memory adapter is part of `pacha`. See [storage](storage.md) for the contract and how to write another adapter.
+The memory adapter is part of `@pacha-cms/core`. See [storage](storage.md) for the contract and how to write another adapter.
 
 ## Storage per plugin
 

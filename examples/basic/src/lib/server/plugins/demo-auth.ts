@@ -1,8 +1,8 @@
-import { definePlugin } from 'pacha';
+import { definePlugin } from '@pacha-cms/core';
 
 /**
  * A fake "login" so the example depends on nothing else: the `role` cookie says who you are.
- * In a real project `pacha-chakana` replaces this plugin (see docs/quick-start.md).
+ * In a real project `@pacha-cms/chakana` replaces this plugin (see docs/quick-start.md).
  */
 const ROLES: Record<string, string[]> = {
 	viewer: [],

@@ -58,9 +58,9 @@ function serverOnlyPackage(specifier: string): boolean {
 		return true;
 	// pacha's root, and every plugin's root, are server entries.
 	return (
-		/^pacha(-[a-z0-9-]+)?$/.test(specifier) ||
-		specifier === 'pacha/testing' ||
-		specifier === 'pacha/blobs/filesystem'
+		/^@pacha-cms\/[a-z0-9-]+$/.test(specifier) ||
+		specifier === '@pacha-cms/core/testing' ||
+		specifier === '@pacha-cms/core/blobs/filesystem'
 	);
 }
 

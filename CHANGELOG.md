@@ -2,9 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
-When you release, change `## [Unreleased]` to the version and date (`## [0.1.0] - 2026-12-21`), set the same version in `package.json`, and add a new empty `## [Unreleased]` above it.
-
-## [Unreleased]
+## [0.1.0] - 2026-12-21
 
 ### Added
 
@@ -17,7 +15,7 @@ When you release, change `## [Unreleased]` to the version and date (`## [0.1.0] 
   - a kind that freezes (`freeze: 'snapshot'`) keeps what a published version showed, even if the asset changes later;
   - it refuses to start if kinds embed each other in a circle or an `embeds` names a kind nobody declares;
   - `AssetUI` is how a plugin draws its kind in the browser, since the core knows no Svelte.
-- **Collections and blob storage.** `Collection` (schemas, indexes, unique constraints, range comparisons) and `BlobStore` are the only storage interfaces plugins use, so each system is written once and runs on any adapter. Memory and filesystem implementations are included, and the host chooses where data lives for the whole app, for one plugin or for one system. Conformance suites (`collectionConformance`, `blobStoreConformance`) in `pacha/testing` check an adapter.
-- **One i18n for every plugin.** `defineMessages`, locale resolution (the app's own `resolve`, then the `pacha_locale` cookie, then `Accept-Language`, then the default), Spanish and English from every plugin, and the app can override a text or add a language. `pacha/i18n` is pure; `pacha/client` carries the locale to components (`setI18n`, `useMessages`, `useLocale`).
-- **`packageConformance`** in `pacha/testing`, which checks that a plugin's root entry is the server and `/client` is the browser, and `messagesDocConformance`, which fails when a plugin's `docs/messages.md` is out of date.
-- **Entry points:** `pacha`, `pacha/client`, `pacha/i18n`, `pacha/collections`, `pacha/collections/memory`, `pacha/blobs`, `pacha/blobs/memory`, `pacha/blobs/filesystem` and `pacha/testing`.
+- **Collections and blob storage.** `Collection` (schemas, indexes, unique constraints, range comparisons) and `BlobStore` are the only storage interfaces plugins use, so each system is written once and runs on any adapter. Memory and filesystem implementations are included, and the host chooses where data lives for the whole app, for one plugin or for one system. Conformance suites (`collectionConformance`, `blobStoreConformance`) in `@pacha-cms/core/testing` check an adapter.
+- **One i18n for every plugin.** `defineMessages`, locale resolution (the app's own `resolve`, then the `pacha_locale` cookie, then `Accept-Language`, then the default), Spanish and English from every plugin, and the app can override a text or add a language. `@pacha-cms/core/i18n` is pure; `@pacha-cms/core/client` carries the locale to components (`setI18n`, `useMessages`, `useLocale`).
+- **`packageConformance`** in `@pacha-cms/core/testing`, which checks that a plugin's root entry is the server and `/client` is the browser, and `messagesDocConformance`, which fails when a plugin's `docs/messages.md` is out of date.
+- **Entry points:** `@pacha-cms/core`, `@pacha-cms/core/client`, `@pacha-cms/core/i18n`, `@pacha-cms/core/collections`, `@pacha-cms/core/collections/memory`, `@pacha-cms/core/blobs`, `@pacha-cms/core/blobs/memory`, `@pacha-cms/core/blobs/filesystem` and `@pacha-cms/core/testing`.

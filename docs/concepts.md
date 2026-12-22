@@ -20,7 +20,7 @@ interface Plugin {
 }
 ```
 
-`definePlugin(plugin)` validates the name and returns the same object. A plugin is usually built by a factory function that receives its configuration (for example, where to store its data) and returns the plugin together with whatever the app needs to import (routes, helpers). By convention the package is called `pacha-<name>` and the plugin `<name>`. Storage adapters are not plugins and are named differently: `pacha-adapter-<engine>` (see [storage](storage.md)).
+`definePlugin(plugin)` validates the name and returns the same object. A plugin is usually built by a factory function that receives its configuration (for example, where to store its data) and returns the plugin together with whatever the app needs to import (routes, helpers). By convention the package is called `@pacha-cms/<name>` and the plugin `<name>`. Storage adapters are not plugins and are named differently: `@pacha-cms/adapter-<engine>` (see [storage](storage.md)).
 
 ## Composition: `createPacha`
 
@@ -58,7 +58,7 @@ What it returns:
 
 ### Order matters
 
-Handlers run in list order. The plugin that identifies the user (`pacha-chakana`) goes first: the following ones already find `locals.user`. So that this does not depend on whoever builds the list remembering it, a plugin declares `requires: ['chakana']` and pacha complains if it is missing or comes later.
+Handlers run in list order. The plugin that identifies the user (`@pacha-cms/chakana`) goes first: the following ones already find `locals.user`. So that this does not depend on whoever builds the list remembering it, a plugin declares `requires: ['chakana']` and pacha complains if it is missing or comes later.
 
 If your app has its own handlers, compose them with pacha's:
 
@@ -119,7 +119,7 @@ export const entries = pacha.system(EntrySystem);        // EntrySystem
 Because everything goes through the token, a system can be **replaced** without touching the plugin that uses it. Say a host keeps its notes in another service and wants everything that asks for `EntrySystem` (the plugin's own screens included) to get that:
 
 ```ts
-import { createPacha, provide } from 'pacha';
+import { createPacha, provide } from '@pacha-cms/core';
 import { EntrySystem } from 'notes';                 // the token, which is also the contract: list, create, remove
 
 // Same promise, different implementation: the notes live in the company's API, not in a collection.
@@ -194,7 +194,7 @@ Icons (`icon`) are components, which cannot be serialized to the browser: pick t
 
 ## Hooks
 
-A hook lets you take part in what the systems do without changing them: refuse something, record it, react to it. This is how an audit trail (`pacha-yuyay`) watches every plugin, and how you add a rule of your own to a plugin you did not write.
+A hook lets you take part in what the systems do without changing them: refuse something, record it, react to it. This is how an audit trail (`@pacha-cms/yuyay`) watches every plugin, and how you add a rule of your own to a plugin you did not write.
 
 A hook is a plain object with two ways to listen, and a plugin does not have to know about either:
 
@@ -337,7 +337,7 @@ Every hook event says what is being done in `event.operation`, one of these (the
 
 ## Assets: reusable things other assets embed
 
-An **asset** is something made once and used in many places: a chart, a table, a quote. A plugin that owns a kind of asset declares it in `definePlugin({ assets })`. Another asset that composes content (a document, from `pacha-harawi` for example) refers to it by `{ kind, id }` and never knows what is behind it. Assets are part of pacha itself, not a plugin: the system `pacha.assets` (token `AssetSystem`) is always there, so no host can forget to install it.
+An **asset** is something made once and used in many places: a chart, a table, a quote. A plugin that owns a kind of asset declares it in `definePlugin({ assets })`. Another asset that composes content (a document, from `@pacha-cms/harawi` for example) refers to it by `{ kind, id }` and never knows what is behind it. Assets are part of pacha itself, not a plugin: the system `pacha.assets` (token `AssetSystem`) is always there, so no host can forget to install it.
 
 ```ts
 definePlugin({
@@ -370,7 +370,7 @@ What pacha does with it, with nothing for plugins to remember:
 - **Versions that do not change.** A system that makes versions announces them (`announceVersion(emit, { kind, id, version }, refs)`, in `pacha.version-created`), and for every `snapshot` kind pacha keeps what `resolve` returned in `pacha_asset_snapshots`. `assets.resolve(ref, { within: { kind, id, version } })` then returns that copy. If a version was never announced (it predates this, or the announcement failed), the first read freezes what is there then.
 - **A kind graph that makes sense.** Kinds that embed each other in a circle make pacha refuse to start, and so does an `embeds` that names a kind nobody declares.
 
-How a kind is drawn is not here (the core knows no Svelte): the plugin ships an `AssetUI` in the part of the package the browser loads, and `pacha-harawi` uses it. See [pacha-khipu](https://github.com/EzequielPuerta/pacha-khipu) for a producer and [pacha-harawi](https://github.com/EzequielPuerta/pacha-harawi) for a composer.
+How a kind is drawn is not here (the core knows no Svelte): the plugin ships an `AssetUI` in the part of the package the browser loads, and `@pacha-cms/harawi` uses it. See [@pacha-cms/khipu](https://github.com/EzequielPuerta/pacha-khipu) for a producer and [@pacha-cms/harawi](https://github.com/EzequielPuerta/pacha-harawi) for a composer.
 
 Permissions on single assets (this person may see this chart) are not here yet. `AuthorizerSystem.can` will take the asset as an optional third argument when they arrive, so plugins written now will not change.
 
@@ -378,7 +378,7 @@ Permissions on single assets (this person may see this chart) are not here yet. 
 
 Pacha has no query layer. Plugins talk to two interfaces, and each ships adapters:
 
-- **`Collection`** (entities described by a schema, with indexes, unique constraints and comparisons by range) and **`BlobStore`** (files), in the core. Every system of every plugin (the users of `pacha-chakana`, the datasets of `pacha-khipu`, the documents of `pacha-harawi`) is written **once** against them, so it runs on memory, SQLite (as real tables with real columns), Mongo or whatever adapter you write. Adapters for real databases are separate packages, one per engine (`pacha-adapter-sqlite`, `pacha-adapter-mongoose`), so the core depends on no database.
+- **`Collection`** (entities described by a schema, with indexes, unique constraints and comparisons by range) and **`BlobStore`** (files), in the core. Every system of every plugin (the users of `@pacha-cms/chakana`, the datasets of `@pacha-cms/khipu`, the documents of `@pacha-cms/harawi`) is written **once** against them, so it runs on memory, SQLite (as real tables with real columns), Mongo or whatever adapter you write. Adapters for real databases are separate packages, one per engine (`@pacha-cms/adapter-sqlite`, `@pacha-cms/adapter-mongoose`), so the core depends on no database.
 
 There is one implementation of each system, not one per database: what varies between databases is the adapter, written once per engine, and a plugin never has to know which one it got.
 

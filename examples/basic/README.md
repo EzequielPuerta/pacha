@@ -42,17 +42,17 @@ Sign in at `/login` as **editor** (can write notes) or **viewer** (can only look
 
 ## Make it yours
 
-**Another database.** Install the adapter (`pnpm add pacha-adapter-sqlite`) and change `pacha.ts`:
+**Another database.** Install the adapter (`pnpm add @pacha-cms/adapter-sqlite`) and change `pacha.ts`:
 
 ```ts
 import { DatabaseSync } from 'node:sqlite';
-import { sqliteCollections } from 'pacha-adapter-sqlite';
+import { sqliteCollections } from '@pacha-cms/adapter-sqlite';
 const collections = sqliteCollections(new DatabaseSync('./notes.db'));
 ```
 
 The `notes` plugin does not change.
 
-**Installing a real plugin.** `demo-auth` is a stand-in. To use real users, install [`pacha-chakana`](https://github.com/EzequielPuerta/pacha-chakana) and put its plugin first:
+**Installing a real plugin.** `demo-auth` is a stand-in. To use real users, install [`@pacha-cms/chakana`](https://github.com/EzequielPuerta/pacha-chakana) and put its plugin first:
 
 ```ts
 export const pacha = createPacha({ plugins: [chakana, notesPlugin, inspector], collections });

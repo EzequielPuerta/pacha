@@ -42,7 +42,7 @@ describe('package conformance', () => {
 				"import { type Other } from '../server/index.js';"
 			].join('\n'),
 			'src/lib/client/View.svelte':
-				"<script lang=\"ts\">\n\timport { text } from 'pacha/collections';\n\tlet x: import('pacha').Plugin;\n</script>\n<p>import fs from 'node:fs'</p>",
+				"<script lang=\"ts\">\n\timport { text } from '@pacha-cms/core/collections';\n\tlet x: import('@pacha-cms/core').Plugin;\n</script>\n<p>import fs from 'node:fs'</p>",
 			'src/lib/shared.ts': 'export const helper = 1;'
 		});
 		expect(inspectPackage(root)).toEqual({ unexpected: [], factory: [], leaked: [] });
@@ -70,8 +70,8 @@ describe('package conformance', () => {
 	it.each([
 		["export { createDemo } from '../server/index.js';"],
 		["export { createDemo } from '../index.js';"],
-		["export { createPacha } from 'pacha';"],
-		["export { createOther } from 'pacha-other';"],
+		["export { createPacha } from '@pacha-cms/core';"],
+		["export { createOther } from '@pacha-cms/other';"],
 		["import '$lib/server/index.js';"],
 		["export const load = () => import('../server/index.js');"],
 		["import { env } from '$env/dynamic/private';"],
