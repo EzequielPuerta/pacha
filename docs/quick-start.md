@@ -6,9 +6,9 @@ A custom plugin from end to end, in about 30 lines: it stores notes, declares it
 
 ```ts
 // src/lib/server/notes.ts
-import { defineSystem, definePlugin, provide } from 'pacha';
-import { datetime, defineSchema, text, uuid } from 'pacha/collections';
-import type { Infer } from 'pacha/collections';
+import { defineSystem, definePlugin, provide } from '@pacha-cms/core';
+import { datetime, defineSchema, text, uuid } from '@pacha-cms/core/collections';
+import type { Infer } from '@pacha-cms/core/collections';
 
 // The shape of a note, declared once: the `Note` type is inferred
 // from it, and SQL databases get real columns from it.
@@ -53,8 +53,8 @@ export const notesPlugin = definePlugin({
 
 ```ts
 // src/lib/server/pacha.ts
-import { createPacha } from 'pacha';
-import { memoryCollections } from 'pacha/collections/memory';
+import { createPacha } from '@pacha-cms/core';
+import { memoryCollections } from '@pacha-cms/core/collections/memory';
 import { notesPlugin, EntrySystem } from './notes';
 
 export const pacha = createPacha({
@@ -72,7 +72,7 @@ import { pacha } from '$lib/server/pacha';
 export const handle = pacha.handle;
 ```
 
-You can now call `notes.list()` from any `load`, and `pacha.adminNav(can)` to build the menu. To store in SQLite or Mongo, install the adapter (`pacha-adapter-sqlite` or `pacha-adapter-mongoose`) and swap `memoryCollections()` for `sqliteCollections(db)` or `mongooseCollections(mongoose)`; the plugin does not notice. The full example, with a demo login, routes and tests, is in [`examples/basic`](../examples/basic).
+You can now call `notes.list()` from any `load`, and `pacha.adminNav(can)` to build the menu. To store in SQLite or Mongo, install the adapter (`@pacha-cms/adapter-sqlite` or `@pacha-cms/adapter-mongoose`) and swap `memoryCollections()` for `sqliteCollections(db)` or `mongooseCollections(mongoose)`; the plugin does not notice. The full example, with a demo login, routes and tests, is in [`examples/basic`](../examples/basic).
 
 ## Setting up a starter project
 
@@ -87,19 +87,19 @@ You can now call `notes.list()` from any `load`, and `pacha.adminNav(can)` to bu
 2. **Install pacha and the plugins you need:**
 
    ```bash
-   pnpm add pacha pacha-chakana        # core + users
-   pnpm add pacha-adapter-sqlite       # storage (or pacha-adapter-mongoose)
-   pnpm add pacha-khipu pacha-harawi   # optional: datasets/charts and editor
+   pnpm add @pacha-cms/core @pacha-cms/chakana        # core + users
+   pnpm add @pacha-cms/adapter-sqlite       # storage (or @pacha-cms/adapter-mongoose)
+   pnpm add @pacha-cms/khipu @pacha-cms/harawi   # optional: datasets/charts and editor
    ```
 
-   Each plugin asks for `pacha` and `@sveltejs/kit` as *peer dependencies*.
+   Each plugin asks for `@pacha-cms/core` and `@sveltejs/kit` as *peer dependencies*.
 
 3. **Create `src/lib/server/pacha.ts`**: this is where plugins are built and `createPacha` is called. It is the only place that knows which database each plugin uses.
 
    ```ts
-   import { createPacha } from 'pacha';
-   import { createChakana } from 'pacha-chakana';
-   import { sqliteCollections } from 'pacha-adapter-sqlite';
+   import { createPacha } from '@pacha-cms/core';
+   import { createChakana } from '@pacha-cms/chakana';
+   import { sqliteCollections } from '@pacha-cms/adapter-sqlite';
    import { DatabaseSync } from 'node:sqlite';
    import { env } from '$env/dynamic/private';
 
@@ -133,7 +133,7 @@ You can now call `notes.list()` from any `load`, and `pacha.adminNav(can)` to bu
 
    ```ts
    // src/app.d.ts
-   import type { SessionUser } from 'pacha-chakana';
+   import type { SessionUser } from '@pacha-cms/chakana';
 
    declare global {
    	namespace App {

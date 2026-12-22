@@ -90,7 +90,7 @@ export interface AssetKind<T = unknown, S extends EntitySchema = EntitySchema> {
 
 /**
  * How a kind looks in the browser. The components are typed `unknown` so this package never depends on Svelte; a plugin ships it from the
- * part of its package the browser loads (never from the server entry), and the editor (pacha-harawi) mounts them.
+ * part of its package the browser loads (never from the server entry), and the editor (@pacha-cms/harawi) mounts them.
  */
 export interface AssetUI {
 	/** The `key` of the `AssetKind` it draws. */

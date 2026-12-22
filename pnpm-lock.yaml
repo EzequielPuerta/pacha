@@ -65,7 +65,7 @@ importers:
 
   examples/basic:
     dependencies:
-      pacha:
+      '@pacha-cms/core':
         specifier: workspace:*
         version: link:../..
     devDependencies:

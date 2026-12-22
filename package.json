@@ -1,6 +1,6 @@
 {
-	"name": "pacha",
-	"version": "0.0.1",
+	"name": "@pacha-cms/core",
+	"version": "0.1.0",
 	"description": "Plugin contract for building modular SvelteKit CMSs: plugins, composition, schema-checked collections and blob storage, with conformance suites for adapters.",
 	"license": "MIT",
 	"author": "Ezequiel Puerta",

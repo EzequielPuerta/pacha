@@ -36,8 +36,8 @@ The rules are few, and on purpose:
 Every collection declares the shape of its entities, once. Types are inferred from the schema, so there is a single definition to keep in sync:
 
 ```ts
-import { defineSchema, uuid, text, integer, real, boolean, datetime, json } from 'pacha/collections';
-import type { Infer } from 'pacha/collections';
+import { defineSchema, uuid, text, integer, real, boolean, datetime, json } from '@pacha-cms/core/collections';
+import type { Infer } from '@pacha-cms/core/collections';
 
 export const postSchema = defineSchema({
 	id: uuid(),                              // required in every schema; `uuid()` lets `create` make it, `text()` is for ids you bring
@@ -76,7 +76,7 @@ That is all the schema checks, on purpose. Type, nullability, uniqueness and a f
 
 ### Errors
 
-Everything a collection throws is a `CollectionError` (exported from `pacha/collections`), whatever engine is behind it, so your code never depends on a driver's error types:
+Everything a collection throws is a `CollectionError` (exported from `@pacha-cms/core/collections`), whatever engine is behind it, so your code never depends on a driver's error types:
 
 | Error | When |
 |---|---|
@@ -107,7 +107,7 @@ type CollectionFactory = <S extends EntitySchema>(name: string, options: { schem
 The host only builds the factory; the plugin brings its own schemas and indexes. You hand the factory to `createPacha` once, and every plugin follows it:
 
 ```ts
-import { sqliteCollections } from 'pacha-adapter-sqlite';
+import { sqliteCollections } from '@pacha-cms/adapter-sqlite';
 
 createPacha({ plugins: [khipu, harawi], collections: sqliteCollections(db), blobs });
 // khipu asks for khipu_datasets and khipu_charts; harawi for harawi_documents and harawi_revisions
@@ -115,17 +115,17 @@ createPacha({ plugins: [khipu, harawi], collections: sqliteCollections(db), blob
 
 | Adapter | Package | Details |
 |---|---|---|
-| Memory | `pacha/collections/memory` → `memoryCollections()` | Included in pacha. For tests and demos; nothing survives a restart |
-| SQLite | [`pacha-adapter-sqlite`](https://github.com/EzequielPuerta/pacha-adapter-sqlite) → `sqliteCollections(db, { prefix? })` | A table `pacha_<name>` per collection (the prefix can be changed). Any driver with `exec` and `prepare` works: `node:sqlite` or `better-sqlite3` |
-| Mongo | [`pacha-adapter-mongoose`](https://github.com/EzequielPuerta/pacha-adapter-mongoose) → `mongooseCollections(mongoose, { prefix?, modelPrefix? })` | `id` is stored as `_id`; the collection is named `<prefix><name>` |
-| HTTP | [`pacha-adapter-http`](https://github.com/EzequielPuerta/pacha-adapter-http) → `httpCollections({ baseUrl, headers? })` | The database is another service that speaks pacha's collection protocol: a backend in Python, or another app. It ships the server side too (`serveCollections` for Node, a FastAPI router for Python) |
+| Memory | `@pacha-cms/core/collections/memory` → `memoryCollections()` | Included in pacha. For tests and demos; nothing survives a restart |
+| SQLite | [`@pacha-cms/adapter-sqlite`](https://github.com/EzequielPuerta/pacha-adapter-sqlite) → `sqliteCollections(db, { prefix? })` | A table `pacha_<name>` per collection (the prefix can be changed). Any driver with `exec` and `prepare` works: `node:sqlite` or `better-sqlite3` |
+| Mongo | [`@pacha-cms/adapter-mongoose`](https://github.com/EzequielPuerta/pacha-adapter-mongoose) → `mongooseCollections(mongoose, { prefix?, modelPrefix? })` | `id` is stored as `_id`; the collection is named `<prefix><name>` |
+| HTTP | [`@pacha-cms/adapter-http`](https://github.com/EzequielPuerta/pacha-adapter-http) → `httpCollections({ baseUrl, headers? })` | The database is another service that speaks pacha's collection protocol: a backend in Python, or another app. It ships the server side too (`serveCollections` for Node, a FastAPI router for Python) |
 
-Adapters live in **their own packages**, one per engine (`pacha-adapter-<engine>`). Pacha itself holds the contract, the schema validation, the conformance suites and the memory adapter, so it depends on no database and its tests need none. Installing an engine is installing its package: `pnpm add pacha-adapter-sqlite`. Nothing has to be registered: an adapter is just a function that returns a `CollectionFactory`, which you hand to the plugins.
+Adapters live in **their own packages**, one per engine (`@pacha-cms/adapter-<engine>`). Pacha itself holds the contract, the schema validation, the conformance suites and the memory adapter, so it depends on no database and its tests need none. Installing an engine is installing its package: `pnpm add @pacha-cms/adapter-sqlite`. Nothing has to be registered: an adapter is just a function that returns a `CollectionFactory`, which you hand to the plugins.
 
 A host-level `prefix` keeps pacha's tables or collections apart from your own:
 
 ```ts
-import { mongooseCollections } from 'pacha-adapter-mongoose';
+import { mongooseCollections } from '@pacha-cms/adapter-mongoose';
 
 const collections = mongooseCollections(mongoose, { prefix: 'cms_' });   // cms_khipu_datasets, cms_harawi_documents…
 ```
@@ -197,7 +197,7 @@ const users = collections('users', {
 await users.insert(user);   // throws UniqueViolationError if the id or the email is already taken
 ```
 
-- **A unique index is a constraint, so every adapter enforces it.** `put` and `insert` throw `UniqueViolationError` (exported from `pacha/collections`) when another entity already holds the same values. An entity takes part in a unique index only when every indexed field has a non-null value, so entities that lack the field never clash with each other.
+- **A unique index is a constraint, so every adapter enforces it.** `put` and `insert` throw `UniqueViolationError` (exported from `@pacha-cms/core/collections`) when another entity already holds the same values. An entity takes part in a unique index only when every indexed field has a non-null value, so entities that lack the field never clash with each other.
 - **A plain index is a performance hint.** An adapter that cannot build indexes may ignore it; results never change.
 - **The database does the work.** SQLite gets a real `CREATE UNIQUE INDEX` on the columns, Mongo gets a real (partial) index, and memory checks in code. Indexes are created once, and creating a collection again with the same indexes is harmless.
 - **Uniqueness is atomic.** That is what makes it safe for "one account per email": two simultaneous sign-ups cannot both succeed, and the loser gets a `UniqueViolationError`.
@@ -222,7 +222,7 @@ The goal: the posts with more than 1000 views, most viewed first, at most 10, an
 With **Mongo**:
 
 ```ts
-import { MongooseCollection } from 'pacha-adapter-mongoose';
+import { MongooseCollection } from '@pacha-cms/adapter-mongoose';
 
 const posts = new MongooseCollection<Post>(mongoose, 'posts', { schema: postSchema, indexes: [{ fields: ['views'] }] });
 
@@ -241,7 +241,7 @@ With `.lean()` the documents are plain objects with `_id` and no `id`, which is 
 With **SQLite**, which is a real table with one column per field, so plain SQL:
 
 ```ts
-import { SqliteCollection } from 'pacha-adapter-sqlite';
+import { SqliteCollection } from '@pacha-cms/adapter-sqlite';
 
 const posts = new SqliteCollection<Post>(db, 'posts', { schema: postSchema, indexes: [{ fields: ['views'] }] });
 
@@ -287,7 +287,7 @@ interface BlobStore {
 }
 ```
 
-`pacha/blobs` holds the interface. Two stores are included: `MemoryBlobStore` (`pacha/blobs/memory`) and `FsBlobStore(directory)` (`pacha/blobs/filesystem`). Every store refuses an empty key, an absolute path, a `..` segment or a NUL, the same on every engine. For S3 or similar, extend `BaseBlobStore` (exported from `pacha/blobs`) and implement `doPut`, `doGet` and `doDelete`: the base class checks the key and turns a string into bytes before your code runs, the same way `BaseCollection` guards collections. `BlobStore` stays the interface plugins ask for, as `Collection` does.
+`@pacha-cms/core/blobs` holds the interface. Two stores are included: `MemoryBlobStore` (`@pacha-cms/core/blobs/memory`) and `FsBlobStore(directory)` (`@pacha-cms/core/blobs/filesystem`). Every store refuses an empty key, an absolute path, a `..` segment or a NUL, the same on every engine. For S3 or similar, extend `BaseBlobStore` (exported from `@pacha-cms/core/blobs`) and implement `doPut`, `doGet` and `doDelete`: the base class checks the key and turns a string into bytes before your code runs, the same way `BaseCollection` guards collections. `BlobStore` stays the interface plugins ask for, as `Collection` does.
 
 ## Several databases at once
 
@@ -304,7 +304,7 @@ For databases that connect lazily (Mongo, for example), give the adapter a `read
 
 ## One system, every database
 
-Most things a plugin needs fit `Collection`, with a schema, indexes, unique constraints and comparisons by range. When a plugin needs a vocabulary of its own (`UserSystem` has `findByEmail`, `create`, `update`…), it writes **one** system over `Collection`, and that single implementation runs on every engine. `pacha-chakana` is the example: its users, sessions and tenants are written once and live in collections named `chakana_*`. Emails and tenant slugs are unique indexes, so the guarantee comes from the database.
+Most things a plugin needs fit `Collection`, with a schema, indexes, unique constraints and comparisons by range. When a plugin needs a vocabulary of its own (`UserSystem` has `findByEmail`, `create`, `update`…), it writes **one** system over `Collection`, and that single implementation runs on every engine. `@pacha-cms/chakana` is the example: its users, sessions and tenants are written once and live in collections named `chakana_*`. Emails and tenant slugs are unique indexes, so the guarantee comes from the database.
 
 Do not write a version per database. That is what makes a plugin multiply by every adapter you install, and it is the reason the adapters exist: each engine is handled once, in its adapter, and every system of every plugin follows. If your data already lives in another shape, copy it once into the plugin's collection (chakana has a [migration guide](https://github.com/EzequielPuerta/pacha-chakana/blob/main/docs/migrating-users.md)) instead of teaching the plugin about your layout.
 
@@ -312,11 +312,11 @@ A host that really must go its own way can replace a system (`createPacha({ syst
 
 ## Writing an adapter
 
-An adapter is a package named `pacha-adapter-<engine>` that depends on `pacha` as a peer and exports a factory (`<engine>Collections(...)`) plus, if useful, the collection class. Extend `BaseCollection` and implement the `do*` methods (`doGet`, `doPut`, `doInsert`, `doRemove`, `doFind`, `doCount`) with plain engine code. The base class checks every write against the schema before your code runs and wraps any other failure in a `StorageError`, so an adapter cannot forget either rule. `create` (insert with a generated `uuid()` id) is in the base class too: an adapter gets it without writing anything. Build your columns or documents from `this.schema` and read the key from `this.keyField` (they are the schema and `'id'` unless the host chose another name for the key, and the base has already translated everything you receive and will translate what you return: use `this.fromStored` for what an escape hatch hands out, and `this.storedIndexes(options)` for the indexes). Throw `UniqueViolationError` where your engine reports a unique violation (you know its error codes), and resolve every field path in `doFind`/`doCount` with `resolvePath` so unknown fields are refused. Your escape hatches (`native`, `findNative`) live on your own class. Then pass the **conformance suite**. (In the `pacha` source, `collections/core/` and `blobs/core/` hold the contract: the interface, the base class and the shared helpers. Everything beside them is a concrete implementation.) It is a set of tests every adapter must satisfy (schema validation, round trips of every field kind, equality over nested paths, ordering, limits, replacement, atomic insert, unique and compound indexes, deletion…), so behaviour does not change from one database to another:
+An adapter is a package named `@pacha-cms/adapter-<engine>` that depends on `@pacha-cms/core` as a peer and exports a factory (`<engine>Collections(...)`) plus, if useful, the collection class. Extend `BaseCollection` and implement the `do*` methods (`doGet`, `doPut`, `doInsert`, `doRemove`, `doFind`, `doCount`) with plain engine code. The base class checks every write against the schema before your code runs and wraps any other failure in a `StorageError`, so an adapter cannot forget either rule. `create` (insert with a generated `uuid()` id) is in the base class too: an adapter gets it without writing anything. Build your columns or documents from `this.schema` and read the key from `this.keyField` (they are the schema and `'id'` unless the host chose another name for the key, and the base has already translated everything you receive and will translate what you return: use `this.fromStored` for what an escape hatch hands out, and `this.storedIndexes(options)` for the indexes). Throw `UniqueViolationError` where your engine reports a unique violation (you know its error codes), and resolve every field path in `doFind`/`doCount` with `resolvePath` so unknown fields are refused. Your escape hatches (`native`, `findNative`) live on your own class. Then pass the **conformance suite**. (In the `pacha` source, `collections/core/` and `blobs/core/` hold the contract: the interface, the base class and the shared helpers. Everything beside them is a concrete implementation.) It is a set of tests every adapter must satisfy (schema validation, round trips of every field kind, equality over nested paths, ordering, limits, replacement, atomic insert, unique and compound indexes, deletion…), so behaviour does not change from one database to another:
 
 ```ts
 // tests/my-db.test.ts
-import { collectionConformance, blobStoreConformance } from 'pacha/testing';
+import { collectionConformance, blobStoreConformance } from '@pacha-cms/core/testing';
 
 collectionConformance('my-db', async (options) => ({
 	store: new MyCollection(options),   // must return an EMPTY collection every time, built from `options.schema` and `options.indexes`
@@ -326,4 +326,4 @@ collectionConformance('my-db', async (options) => ({
 blobStoreConformance('my-s3', async () => ({ store: new MyBlobStore() }));
 ```
 
-`pacha/testing` uses `vitest` (an optional peer dependency of the core). Add tests for what is specific to your engine (the real indexes and columns it creates, its `findNative`, naming, migration and persistence). [`pacha-adapter-sqlite`](https://github.com/EzequielPuerta/pacha-adapter-sqlite) and [`pacha-adapter-mongoose`](https://github.com/EzequielPuerta/pacha-adapter-mongoose) are complete examples.
+`@pacha-cms/core/testing` uses `vitest` (an optional peer dependency of the core). Add tests for what is specific to your engine (the real indexes and columns it creates, its `findNative`, naming, migration and persistence). [`@pacha-cms/adapter-sqlite`](https://github.com/EzequielPuerta/pacha-adapter-sqlite) and [`@pacha-cms/adapter-mongoose`](https://github.com/EzequielPuerta/pacha-adapter-mongoose) are complete examples.

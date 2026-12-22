@@ -1,11 +1,11 @@
 # Writing your own plugins
 
-A plugin can live inside your app (as `examples/basic` does with `notes`) or ship as its own package (`pacha-<name>`). The code is the same; packaging is the last step.
+A plugin can live inside your app (as `examples/basic` does with `notes`) or ship as its own package (`@pacha-cms/<name>`). The code is the same; packaging is the last step.
 
 ## 1. Declare it
 
 ```ts
-import { definePlugin } from 'pacha';
+import { definePlugin } from '@pacha-cms/core';
 
 export const myPlugin = definePlugin({
 	name: 'my-plugin',                       // lowercase, digits and dashes
@@ -75,9 +75,9 @@ systems: [provide(EntrySystem, ({ collections }) => makeNotes(collections))]
 Do not import a database, and do not take one as an argument. Declare the shape of your entities once with a schema, give the system a typed name, and `provide` it: pacha calls your function with the collection factory that applies to it (pacha's default, or the one the host chose for your plugin or for this system), and you ask it for collections by name. That is what lets the same plugin run on memory, SQLite or Mongo:
 
 ```ts
-import { defineSystem, definePlugin, provide } from 'pacha';
-import { datetime, defineSchema, text } from 'pacha/collections';
-import type { Infer } from 'pacha/collections';
+import { defineSystem, definePlugin, provide } from '@pacha-cms/core';
+import { datetime, defineSchema, text } from '@pacha-cms/core/collections';
+import type { Infer } from '@pacha-cms/core/collections';
 
 export const noteSchema = defineSchema({ id: text(), title: text(), createdAt: datetime() });
 export type Note = Infer<typeof noteSchema>;   // the type comes from the schema: no second definition
@@ -103,7 +103,7 @@ export const notesPlugin = definePlugin({
 **If your factory returns helpers** (the systems themselves, or the routes of your screens), they cannot hold the systems yet, because `createPacha` has not run when the factory returns. Use `composition(owner)`: pass its `bind` as your plugin's `onCompose`, and return getters that read through its `pacha` (going through the token means a system the host replaced is the one you get). Before composition they explain themselves instead of returning `undefined`. What you build from the systems and that stores nothing, like the `load` and `actions` of your screens, is not a system: build it once with `host.lazy`:
 
 ```ts
-import { composition, definePlugin, provide } from 'pacha';
+import { composition, definePlugin, provide } from '@pacha-cms/core';
 
 export function createNotes() {
 	const host = composition('notes');
@@ -128,7 +128,7 @@ Let the host override where your data lives: expose `collections`, `blobs` and `
 New users will find your factory through autocomplete, so help it: type the options object, put a doc comment on every option (with `@default`), and give the factory a `@example`. Then add one call at the top of the factory, so a mistake gets a message that says how to fix it even without TypeScript:
 
 ```ts
-import { checkOptions } from 'pacha';
+import { checkOptions } from '@pacha-cms/core';
 
 export function createNotes(config: NotesConfig) {
 	checkOptions('createNotes', config, {
@@ -181,7 +181,7 @@ const pacha = createPacha({ plugins: [chakana, plugin] });
 ## 7. Test it
 
 - **Unit tests with vitest.** `createPacha` validates the plugin set, so a test that builds it already checks `requires`, duplicate names and duplicate permissions. See [`examples/basic/tests/notes.test.ts`](../examples/basic/tests/notes.test.ts).
-- **Your adapters** must pass the conformance suites: `collectionConformance` and `blobStoreConformance` from `pacha/testing`, and, for a system other people may replace, a conformance suite of its own, like chakana's `userSystemConformance`. Run your system against every engine, as chakana's `tests/systems.test.ts` does. See [storage](storage.md#writing-an-adapter).
+- **Your adapters** must pass the conformance suites: `collectionConformance` and `blobStoreConformance` from `@pacha-cms/core/testing`, and, for a system other people may replace, a conformance suite of its own, like chakana's `userSystemConformance`. Run your system against every engine, as chakana's `tests/systems.test.ts` does. See [storage](storage.md#writing-an-adapter).
 - **The handler:** SvelteKit's `sequence` needs a live request, so tests of `pacha.handle` usually mock `@sveltejs/kit/hooks` with a plain composition. [`tests/pacha.test.ts`](../tests/pacha.test.ts) shows how.
 - **Production build.** Run `pnpm build` and start the server at least once; some problems (duplicate SvelteKit, `ORIGIN`) do not appear in `pnpm dev`. See [production](production.md).
 
@@ -190,11 +190,11 @@ const pacha = createPacha({ plugins: [chakana, plugin] });
 For a plugin that ships as a package:
 
 - Build with `svelte-package` and check with `publint`, as the official plugins do.
-- Declare `pacha` and `@sveltejs/kit` as **peer dependencies**, never regular dependencies: the app must have a single copy of each.
+- Declare `@pacha-cms/core` and `@sveltejs/kit` as **peer dependencies**, never regular dependencies: the app must have a single copy of each.
 - If the package imports SvelteKit or Svelte, add the **`"svelte": "./dist/index.js"`** field and the `svelte` condition in `exports`. Without it Vite treats the package as external and loads a second copy of SvelteKit, which breaks hooks at runtime (`Could not get the request store`).
 - Make Svelte, UI kits, `mongoose` and `vitest` optional peers (`peerDependenciesMeta`), so people who do not use them are not forced to install them.
 - Separate the entry points by environment, as below.
-- Name it `pacha-<name>`.
+- Name it `@pacha-cms/<name>`.
 
 ### Entry points
 
@@ -202,9 +202,9 @@ Every plugin has the same ones, so nobody has to guess where something lives:
 
 | Import | What it holds | Source |
 |---|---|---|
-| `pacha-<name>` | The server: `createX`, systems, errors, permissions, and every domain type | `src/lib/index.ts`, `src/lib/server/` |
-| `pacha-<name>/client` | The browser: components, asset UIs and pure helpers | `src/lib/client/` |
-| `pacha-<name>/testing` | Optional: conformance suites | `src/lib/testing/` |
+| `@pacha-cms/<name>` | The server: `createX`, systems, errors, permissions, and every domain type | `src/lib/index.ts`, `src/lib/server/` |
+| `@pacha-cms/<name>/client` | The browser: components, asset UIs and pure helpers | `src/lib/client/` |
+| `@pacha-cms/<name>/testing` | Optional: conformance suites | `src/lib/testing/` |
 
 What both sides use (schemas, pure functions) stays directly in `src/lib/`. A component that needs a type from the server entry uses `import type`, which is erased.
 
@@ -229,7 +229,7 @@ Add this test to the plugin, so CI holds the convention:
 
 ```ts
 // tests/package.test.ts
-import { packageConformance } from 'pacha/testing';
+import { packageConformance } from '@pacha-cms/core/testing';
 
 packageConformance(new URL('..', import.meta.url));
 ```

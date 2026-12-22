@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createPacha, provide } from 'pacha';
-import { memoryCollections } from 'pacha/collections/memory';
+import { createPacha, provide } from '@pacha-cms/core';
+import { memoryCollections } from '@pacha-cms/core/collections/memory';
 import { demoAuth } from '../src/lib/server/plugins/demo-auth.js';
 import { notesPlugin, EntrySystem } from '../src/lib/server/plugins/notes.js';
 
