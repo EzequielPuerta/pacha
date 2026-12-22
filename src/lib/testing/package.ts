@@ -15,7 +15,7 @@ const ENTRIES = ['.', './client', './testing'];
 function valueImports(file: string): string[] {
 	let code = readFileSync(file, 'utf8');
 	if (file.endsWith('.svelte'))
-		code = [...code.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+		code = [...code.matchAll(/<script[^>]*>([\s\S]*?)<\/script\s*>/gi)].map((m) => m[1]).join('\n');
 	const found: string[] = [];
 	const from =
 		/^[ \t]*(?:import|export)\s+(type\s+)?(\{[^}]*\}|\*(?:\s+as\s+[\w$]+)?|[\w$]+(?:\s*,\s*(?:\{[^}]*\}|\*\s+as\s+[\w$]+))?)\s*from\s*['"]([^'"]+)['"]/gm;

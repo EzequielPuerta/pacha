@@ -12,7 +12,7 @@ function cell(value: MessageValue | undefined): string {
 		typeof value === 'function'
 			? value.toString().replace(/\\"/g, '"').replace(/\s+/g, ' ').trim()
 			: value;
-	const escaped = text.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+	const escaped = text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 	return escaped.includes('`') ? `\`\` ${escaped} \`\`` : `\`${escaped}\``;
 }
 
