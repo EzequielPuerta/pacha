@@ -6,7 +6,7 @@ Most of these problems do not show in `pnpm dev`. Run `pnpm build` and start the
 
 Pacha composes the plugins' handlers with SvelteKit's own `sequence`. If the server ends up with **two copies** of `@sveltejs/kit`, the handler fails at runtime with `Could not get the request store`. It happens when a package that imports SvelteKit is *externalized* by Vite and resolves its own copy.
 
-- Every package that imports SvelteKit or Svelte must declare the `svelte` field and `svelte` export condition. The official packages do. Do the same in your own plugins ([writing plugins](writing-plugins.md#8-package-it)).
+- Every package that imports SvelteKit, Svelte or a value from `@pacha-cms/core` (a storage adapter imports `BaseCollection` and its errors) must declare the `svelte` field and `svelte` export condition. The official packages do. Do the same in your own plugins ([writing plugins](writing-plugins.md#8-package-it)).
 - Declare `@pacha-cms/core` and `@sveltejs/kit` as peer dependencies, not regular ones.
 - Install pacha packages from the registry (or from a packed tarball while developing), not with `link:` or a symlinked folder, which resolves Svelte and SvelteKit twice. In a workspace, add `resolve: { dedupe: ['@sveltejs/kit', 'svelte'] }` to the app's Vite config, as [`examples/basic`](../examples/basic/vite.config.ts) does.
 
